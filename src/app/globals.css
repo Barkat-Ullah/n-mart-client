@@ -241,3 +241,15 @@ body {
     --tab-fade-end: var(--tab-fade-size);
   }
 }
+
+/* Native modal dialog scroll containment & backdrop */
+dialog.job-apply-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.job-apply-dialog::backdrop {
+  background: rgb(15 15 20 / 0.48);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

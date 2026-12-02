@@ -2,6 +2,7 @@
 
 import BestSeller from "./pages/BestSeller";
 import Category from "./pages/Category";
+import FeaturedJobs from "./pages/FeaturedJobs";
 import FeaturedProducts from "./pages/FeaturedProducts";
 import FlashDeals from "./pages/FlashDeals";
 import Hero from "./pages/Hero";
@@ -15,6 +16,7 @@ const HomeSection = () => {
       <Category />
       <FeaturedProducts />
       <FlashDeals />
+      <FeaturedJobs />
       <BestSeller />
       <TopBrand />
       <Newsletter />
