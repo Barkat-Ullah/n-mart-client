@@ -164,3 +164,80 @@ body {
     scroll-behavior: smooth;
   }
 }
+
+/* Best Seller Horizontal Scrollable Tablist (single-row with edge fades) */
+@property --tab-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --tab-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.tabs-scroller {
+  overflow-x: auto;
+  scroll-snap-type: inline proximity;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  --tab-fade-size: 2rem;
+  scroll-padding-inline: var(--tab-fade-size);
+  --tab-fade-dir: right;
+  --tab-fade-start-pos: 0;
+  --tab-fade-end-pos: 100%;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to var(--tab-fade-dir), black, transparent)
+      var(--tab-fade-start-pos) 0 / var(--tab-fade-start) 100% no-repeat no-clip,
+    linear-gradient(to var(--tab-fade-dir), transparent, black)
+      var(--tab-fade-end-pos) 0 / var(--tab-fade-end) 100% no-repeat no-clip;
+}
+
+.tabs-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs-scroller:dir(rtl) {
+  --tab-fade-dir: left;
+  --tab-fade-start-pos: 100%;
+  --tab-fade-end-pos: 0;
+}
+
+@supports (animation-timeline: scroll()) {
+  .tabs-scroller {
+    animation: tab-reveal-fade-start linear both, tab-hide-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0 var(--tab-fade-size),
+      calc(100% - var(--tab-fade-size)) 100%;
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .tabs-scroller {
+    transition: --tab-fade-start 0.2s, --tab-fade-end 0.2s;
+  }
+
+  .tabs-scroller.more-start {
+    --tab-fade-start: var(--tab-fade-size);
+  }
+
+  .tabs-scroller.more-end {
+    --tab-fade-end: var(--tab-fade-size);
+  }
+}
+
+@keyframes tab-reveal-fade-start {
+  to {
+    --tab-fade-start: var(--tab-fade-size);
+  }
+}
+
+@keyframes tab-hide-fade-end {
+  from {
+    --tab-fade-end: var(--tab-fade-size);
+  }
+}
