@@ -95,7 +95,7 @@ const Newsletter = ({
       aria-labelledby={headingId}
       className={cn("w-full bg-[#ECECEC] font-sans text-[#141414]", className)}
     >
-      <div className="mx-auto w-full max-w-[1360px] px-4 pt-2 pb-12 sm:px-6 md:pt-4 md:pb-16 lg:px-10 lg:pb-20">
+      <div className="mx-auto w-full max-w-340 px-4 pt-2 pb-12 sm:px-6 md:pt-4 md:pb-16 lg:px-10 lg:pb-20">
         <div className="relative overflow-hidden rounded-[22px] border border-white/95 shadow-[0_2px_14px_rgba(0,0,0,0.03)] md:rounded-[28px]">
           {/* Background artwork with portrait on right */}
           <Image
@@ -110,11 +110,11 @@ const Newsletter = ({
           {/* Subtle readability wash on mobile/narrow tablets so text stays crisp */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/75 via-white/45 to-white/20 md:from-white/45 md:via-white/15 md:to-transparent lg:bg-none"
+            className="pointer-events-none absolute inset-0 bg-linear-to-r from-white/75 via-white/45 to-white/20 md:from-white/45 md:via-white/15 md:to-transparent lg:bg-none"
           />
 
           <div className="relative z-10 px-6 py-8 sm:px-10 sm:py-10 md:px-12 md:py-12 lg:px-16 lg:py-16 xl:py-20">
-            <div className="max-w-[540px] md:max-w-[58%] lg:max-w-[520px]">
+            <div className="max-w-135 md:max-w-[58%] lg:max-w-130">
               <h2
                 id={headingId}
                 className="text-[1.625rem] leading-[1.18] font-bold tracking-[-0.02em] text-balance text-[#0E0E0E] sm:text-[2rem] lg:text-[2.5rem]"
@@ -122,7 +122,7 @@ const Newsletter = ({
                 {title}
               </h2>
 
-              <p className="mt-3 max-w-[440px] text-[0.875rem] leading-[1.6] text-pretty text-[#4A4A4A] sm:mt-4 sm:text-[0.9375rem]">
+              <p className="mt-3 max-w-110 text-[0.875rem] leading-[1.6] text-pretty text-[#4A4A4A] sm:mt-4 sm:text-[0.9375rem]">
                 {description}
               </p>
 
@@ -161,7 +161,7 @@ const Newsletter = ({
                       }
                       placeholder={placeholder}
                       className={cn(
-                        "min-h-12 w-full rounded-full border bg-white px-6 py-3 text-base text-[#1A1A1A] shadow-[0_2px_10px_rgba(0,0,0,0.04)] placeholder:text-[#767676] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] [@media(pointer:coarse)]:min-h-[52px]",
+                        "min-h-12 w-full rounded-full border bg-white px-6 py-3 text-base text-[#1A1A1A] shadow-[0_2px_10px_rgba(0,0,0,0.04)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] pointer-coarse:min-h-13",
                         errorMessage
                           ? "border-[#DC2626]"
                           : "border-[#D8D8D8] hover:border-[#BDBDBD]"
@@ -172,7 +172,7 @@ const Newsletter = ({
                   <button
                     type="submit"
                     disabled={status === "submitting"}
-                    className="inline-flex min-h-12 w-full shrink-0 items-center justify-center rounded-full bg-[#7349E8] px-8 py-3 text-sm font-semibold whitespace-nowrap text-white shadow-[0_6px_20px_rgba(115,73,232,0.30)] transition-colors hover:bg-[#6237DB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] disabled:cursor-not-allowed disabled:opacity-75 motion-safe:active:scale-[0.98] sm:w-auto [@media(pointer:coarse)]:min-h-[52px] cursor-pointer"
+                    className="inline-flex min-h-12 w-full shrink-0 items-center justify-center rounded-full bg-[#7349E8] px-8 py-3 text-sm font-semibold whitespace-nowrap text-white shadow-[0_6px_20px_rgba(115,73,232,0.30)] transition-colors hover:bg-[#6237DB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] disabled:cursor-not-allowed disabled:opacity-75 motion-safe:active:scale-[0.98] sm:w-auto pointer-coarse:min-h-13"
                   >
                     {status === "submitting" ? "Subscribing..." : buttonLabel}
                   </button>
