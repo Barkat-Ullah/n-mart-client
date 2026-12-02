@@ -1,11 +1,13 @@
-'use client';
+"use client";
+
+import Hero from "./pages/Hero";
 
 const HomeSection = () => {
-    return (
-        <div>
-            <h1>HomeSection</h1>
-        </div>
-    );
+  return (
+    <div className="w-full bg-[#ECECEC]">
+      <Hero />
+    </div>
+  );
 };
 
 export default HomeSection;

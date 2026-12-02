@@ -396,7 +396,6 @@ const Navbar = ({
               width={523}
               height={120}
               loading="eager"
-              fetchPriority="high"
               className="h-7 w-auto object-contain lg:h-[32px]"
             />
           </Link>
@@ -570,7 +569,6 @@ const Navbar = ({
               width={523}
               height={120}
               loading="eager"
-              fetchPriority="high"
               className="h-[24px] w-auto object-contain sm:h-[26px]"
             />
           </Link>
