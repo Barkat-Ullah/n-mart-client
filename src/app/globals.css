@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Navbar Popover & CSS Anchor Positioning (progressive enhancement) */
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+
+  .navbar-popover.\:popover-open {
+    display: block;
+    z-index: 60;
+  }
+}
+
+.navbar-popover {
+  max-inline-size: calc(100dvw - 2rem);
+  max-block-size: min(70dvh, 28rem);
+  overflow-y: auto;
+  height: auto;
+  border: 1px solid #e5e5e5;
+  background: #ffffff;
+  color: #1a1a1a;
+}
+
+.navbar-popover::backdrop {
+  background: transparent;
+}
+
+@supports (position-area: block-end) {
+  .navbar-popover--start {
+    inset: auto;
+    margin: 0;
+    margin-block-start: 0.625rem;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+
+  .navbar-popover--center {
+    inset: auto;
+    margin: 0;
+    margin-block-start: 0.5rem;
+    position-area: block-end;
+    position-try-fallbacks: flip-block;
+  }
+
+  .navbar-popover--end {
+    inset: auto;
+    margin: 0;
+    margin-block-start: 0.5rem;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .navbar-popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .navbar-popover {
+    opacity: 0;
+    transition: opacity 0.14s ease, translate 0.14s ease, display 0.14s ease,
+      overlay 0.14s ease;
+    transition-behavior: allow-discrete;
+  }
+
+  @supports selector(:popover-open) {
+    .navbar-popover {
+      translate: 0 -0.35rem;
+    }
+  }
+
+  .navbar-popover:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    transition-duration: 0.12s;
+  }
+
+  @supports selector(:popover-open) {
+    .navbar-popover:popover-open {
+      translate: 0 0;
+    }
+  }
+
+  @starting-style {
+    .navbar-popover:popover-open {
+      opacity: 0;
+      translate: 0 -0.35rem;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .navbar-popover {
+    border: 1px solid CanvasText;
+  }
+}
