@@ -404,7 +404,7 @@ const Hero = () => {
       aria-label="Black Friday hero deals"
       className="w-full bg-[#ECECEC] font-sans text-[#141414]"
     >
-      <div className="mx-auto w-full max-w-[1360px] px-4 pt-0 pb-10 sm:px-6 md:pt-5 lg:px-10 lg:pt-6 lg:pb-14">
+      <div className="mx-auto w-full max-w-340 px-4 pt-0 pb-10 sm:px-6 md:pt-5 lg:px-10 lg:pt-6 lg:pb-14">
         {/* Top Hero Banner */}
         <div className="relative overflow-hidden rounded-[22px] shadow-[0_2px_14px_rgba(0,0,0,0.03)] md:rounded-[28px]">
           <Image
@@ -428,12 +428,12 @@ const Hero = () => {
                 Friday Deals!
               </h1>
 
-              <p className="mx-auto mt-3 max-w-[300px] text-[13px] leading-[1.6] text-[#4A4A4A] sm:max-w-[380px] sm:text-sm md:mx-0 md:mt-4 md:max-w-[445px] lg:text-[15px]">
+              <p className="mx-auto mt-3 max-w-75 text-[13px] leading-[1.6] text-[#4A4A4A] sm:text-sm md:mx-0 md:mt-4 md:max-w-111.25 lg:text-[15px]">
                 Save big this Black Friday with unbeatable deals on tech, home
                 essentials, fashion, and more! Limited stock.
               </p>
 
-              <div className="mx-auto mt-5 flex w-full max-w-[340px] flex-col gap-2.5 md:mx-0 md:mt-7 md:w-auto md:max-w-none md:flex-row md:items-center md:gap-3.5">
+              <div className="mx-auto mt-5 flex w-full max-w-85 flex-col gap-2.5 md:mx-0 md:mt-7 md:w-auto md:max-w-none md:flex-row md:items-center md:gap-3.5">
                 <Link
                   href="/products?deal=black-friday"
                   className="inline-flex h-11 w-full items-center justify-center rounded-full bg-[#7349E8] px-7 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(115,73,232,0.28)] transition-all hover:bg-[#6237DB] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] md:h-12 md:w-auto md:px-8"
@@ -457,7 +457,7 @@ const Hero = () => {
                 loading="eager"
                 fetchPriority="high"
                 sizes="(max-width: 767px) 220px, (max-width: 1024px) 310px, 400px"
-                className="h-auto w-[195px] object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.08)] sm:w-[230px] md:w-[290px] lg:w-[355px] xl:w-[395px]"
+                className="h-auto w-48.75 object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.08)] sm:w-57.5 md:w-72.5 lg:w-88.75 xl:w-98.75"
               />
             </div>
           </div>
@@ -471,7 +471,7 @@ const Hero = () => {
           className="relative mt-4 md:mt-5 lg:mt-6"
         >
           {/* Mobile Previous / Next Controls (before track in DOM order) */}
-          <div className="pointer-events-none absolute inset-x-2.5 top-[92px] z-20 flex -translate-y-1/2 items-center justify-between md:hidden">
+          <div className="pointer-events-none absolute inset-x-2.5 top-23 z-20 flex -translate-y-1/2 items-center justify-between md:hidden">
             <button
               type="button"
               aria-label="Previous slide"

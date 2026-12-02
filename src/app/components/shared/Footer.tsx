@@ -128,7 +128,7 @@ const Footer = ({
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        className="size-[22px] shrink-0 text-[#141414]"
+        className="size-5.5 shrink-0 text-[#141414]"
         fill="currentColor"
       >
         <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z" />
@@ -143,7 +143,7 @@ const Footer = ({
         className
       )}
     >
-      <div className="mx-auto flex w-full max-w-[1360px] flex-col items-center px-4 py-12 sm:px-6 md:py-16 lg:px-10 lg:py-20">
+      <div className="mx-auto flex w-full max-w-340 flex-col items-center px-4 py-12 sm:px-6 md:py-16 lg:px-10 lg:py-20">
         {/* Centered Brand Logo & Description */}
         <Link
           href="/"
@@ -160,15 +160,15 @@ const Footer = ({
           />
         </Link>
 
-        <p className="mt-4 max-w-[460px] text-center text-sm leading-[1.6] text-pretty text-[#525252] sm:text-[0.9375rem]">
+        <p className="mt-4 max-w-115 text-center text-sm leading-[1.6] text-pretty text-[#525252] sm:text-[0.9375rem]">
           {description}
         </p>
 
         {/* Subtle Horizontal Divider */}
-        <hr className="my-7 w-full max-w-[960px] border-0 border-t border-[#E6E6E6] sm:my-8" />
+        <hr className="my-7 w-full max-w-240 border-0 border-t border-[#E6E6E6] sm:my-8" />
 
         {/* Footer Navigation Links */}
-        <nav aria-label="Footer" className="w-full max-w-[960px]">
+        <nav aria-label="Footer" className="w-full max-w-240">
           <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:gap-x-8 md:gap-x-10">
             {links.map((item) => {
               const isCurrent = pathname === item.href;

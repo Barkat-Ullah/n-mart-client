@@ -466,7 +466,7 @@ const FeaturedJobs = ({
                 <button
                   type="submit"
                   disabled={submitState === "submitting"}
-                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#7349E8] px-7 py-2 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(115,73,232,0.28)] transition-colors hover:bg-[#6237DB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] disabled:cursor-not-allowed disabled:opacity-75 motion-safe:active:scale-[0.98] cursor-pointer"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#7349E8] px-7 py-2 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(115,73,232,0.28)] transition-colors hover:bg-[#6237DB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] disabled:cursor-not-allowed disabled:opacity-75 motion-safe:active:scale-[0.98]"
                 >
                   {submitState === "submitting"
                     ? "Submitting..."
