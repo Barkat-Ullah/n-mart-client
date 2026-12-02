@@ -5,6 +5,7 @@ import Category from "./pages/Category";
 import FeaturedProducts from "./pages/FeaturedProducts";
 import FlashDeals from "./pages/FlashDeals";
 import Hero from "./pages/Hero";
+import Newsletter from "./pages/Newsletter";
 import TopBrand from "./pages/TopBrand";
 
 const HomeSection = () => {
@@ -16,6 +17,7 @@ const HomeSection = () => {
       <FlashDeals />
       <BestSeller />
       <TopBrand />
+      <Newsletter />
     </div>
   );
 };

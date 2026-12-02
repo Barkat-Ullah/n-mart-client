@@ -413,3 +413,121 @@ export const BEST_SELLER_TABS: readonly BestSellerTab[] = [
 // 11 days, 23 hours, 32 minutes, 59 seconds
 export const DEFAULT_FLASH_DEAL_SECONDS =
   11 * 86400 + 23 * 3600 + 32 * 60 + 59;
+
+export interface ProductShowcaseColumn {
+  readonly id: string;
+  readonly title: string;
+  readonly products: readonly StoreProduct[];
+}
+
+export const TOP_BRAND_SHOWCASE_COLUMNS: readonly ProductShowcaseColumn[] = [
+  {
+    id: "onsale-products",
+    title: "Onsale Products",
+    products: [
+      {
+        id: "onsale-logitech-headphone",
+        title: "Logitech Gaming Headphone",
+        price: 55.99,
+        rating: 5.0,
+        description: "Immersive gaming audio with spatial surround sound.",
+        href: "/products/logitech-gaming-headphone",
+        image: vrHeadsetImg,
+        imageAlt: "Logitech Gaming Headphone",
+        blendWhite: true,
+      },
+      {
+        id: "onsale-studio-headset",
+        title: "Wireless Studio Headphone",
+        price: 64.99,
+        rating: 5.0,
+        description: "Vibrant studio headphones with plush ear cushions.",
+        href: "/products/wireless-studio-headphone",
+        image: heroCupImg,
+        imageAlt: "Wireless Studio Headphone",
+      },
+      {
+        id: "onsale-wifi-router",
+        title: "Dual-Band Wi-Fi 6 Router",
+        price: 79.99,
+        rating: 4.9,
+        description: "Fast whole-home wireless networking.",
+        href: "/products/dual-band-wifi-6-router",
+        image: routersImg,
+        imageAlt: "Dual-Band Wi-Fi 6 Router",
+      },
+    ],
+  },
+  {
+    id: "top-rated-products",
+    title: "Top Rated Products",
+    products: [
+      {
+        id: "toprated-logitech-headphone",
+        title: "Logitech Gaming Headphone",
+        price: 55.99,
+        rating: 5.0,
+        description: "Top-rated headset for gaming and entertainment.",
+        href: "/products/logitech-gaming-headphone",
+        image: electronicsImg,
+        imageAlt: "Logitech Gaming Headphone VR bundle",
+      },
+      {
+        id: "toprated-smart-watch",
+        title: "Smart Watch Series 9",
+        price: 119.99,
+        rating: 5.0,
+        description: "Sleek smartwatch with health and fitness tracking.",
+        href: "/products/smart-watch-series-9",
+        image: watchImg,
+        imageAlt: "Smart Watch Series 9",
+      },
+      {
+        id: "toprated-ultrabook",
+        title: "UltraBook Pro 14",
+        price: 849.99,
+        rating: 5.0,
+        description: "Featherweight laptop built for everyday productivity.",
+        href: "/products/ultrabook-pro-14",
+        image: computerImg,
+        imageAlt: "UltraBook Pro 14 laptop",
+      },
+    ],
+  },
+  {
+    id: "best-sell-products",
+    title: "Best Sell Products",
+    products: [
+      {
+        id: "bestsell-logitech-headphone",
+        title: "Logitech Gaming Headphone",
+        price: 55.99,
+        rating: 5.0,
+        description: "Customer-favorite audio headset at an unbeatable price.",
+        href: "/products/logitech-gaming-headphone",
+        image: mobileImg,
+        imageAlt: "Pro 5G Smartphone",
+      },
+      {
+        id: "bestsell-runner-shoe",
+        title: "Classic Suede Runner Shoe",
+        price: 68.99,
+        rating: 5.0,
+        description: "Cushioned everyday sneakers for all-day comfort.",
+        href: "/products/classic-suede-runner-shoe",
+        image: shoeImg,
+        imageAlt: "Classic Suede Runner Shoe",
+      },
+      {
+        id: "bestsell-smart-gadgets",
+        title: "Smart Fitness Band Duo",
+        price: 49.99,
+        rating: 5.0,
+        description: "Colorful waterproof fitness bands for active lifestyles.",
+        href: "/products/smart-fitness-band-duo",
+        image: gadgetsImg,
+        imageAlt: "Smart Fitness Band Duo",
+      },
+    ],
+  },
+] as const;
