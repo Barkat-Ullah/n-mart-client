@@ -253,3 +253,168 @@ dialog.job-apply-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
 }
+
+/* Breadcrumb decorative separator hidden from assistive tech */
+.ncom-breadcrumb > ol > li + li::before {
+  content: "-" / "";
+  margin-inline-end: 0.5rem;
+  color: #6e6e6e;
+}
+
+@media (forced-colors: active) {
+  .ncom-breadcrumb a[aria-current="page"] {
+    text-decoration: underline;
+  }
+}
+
+/* Brand-consistent checkboxes with @supports not fallback */
+.ncom-checkbox {
+  accent-color: #7349e8;
+}
+
+@supports not (accent-color: #7349e8) {
+  .ncom-checkbox-label {
+    position: relative;
+    padding-inline-start: 1.65rem;
+  }
+
+  .ncom-checkbox {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .ncom-checkbox + span::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1rem;
+    height: 1rem;
+    border: 1.5px solid #9ca3af;
+    border-radius: 4px;
+    background: #ffffff;
+  }
+
+  .ncom-checkbox:focus-visible + span::before {
+    outline: 2px solid #141414;
+    outline-offset: 2px;
+  }
+
+  .ncom-checkbox:checked + span::before {
+    background-color: #7349e8;
+    border-color: #7349e8;
+  }
+
+  .ncom-checkbox:checked + span::after {
+    content: "✓";
+    position: absolute;
+    inset-inline-start: 0.18rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+}
+
+/* Brand-consistent native range slider (WebKit & Firefox rules kept separate) */
+.ncom-range-slider {
+  --slider-track-size: 0.3125rem;
+  --slider-thumb-size: 0.9375rem;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: #d4d4d8;
+  --slider-fill-color: #141414;
+  --slider-thumb-color: #141414;
+  --slider-direction: to right;
+  --attr-min: attr(min type(<number>), 0);
+  --attr-max: attr(max type(<number>), 100);
+  --control-value: attr(value type(<number>), 50);
+  --slider-progress: calc(
+    progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+  );
+
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 100%;
+  block-size: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ncom-range-slider:dir(rtl) {
+  --slider-direction: to left;
+}
+
+@supports not (opacity: progress(1, 0, 100)) {
+  .ncom-range-slider {
+    --slider-progress: calc(
+      (var(--control-value) - var(--attr-min)) /
+        (var(--attr-max) - var(--attr-min)) * 100%
+    );
+  }
+}
+
+.ncom-range-slider::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+.ncom-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc(
+    (var(--slider-track-size) - var(--slider-thumb-size)) / 2
+  );
+  border: 2px solid #ffffff;
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+
+.ncom-range-slider::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+.ncom-range-slider::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+.ncom-range-slider::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 2px solid #ffffff;
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+
+.ncom-range-slider:focus-visible {
+  outline: 2px solid #141414;
+  outline-offset: 4px;
+  border-radius: 6px;
+}

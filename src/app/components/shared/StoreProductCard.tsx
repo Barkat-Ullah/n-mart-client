@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Heart, ShoppingCart, Star } from "lucide-react";
+import { BadgeCheck, Check, Heart, ShoppingCart, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { StoreProduct } from "@/lib/demo-products";
+import { useOptionalStore } from "@/lib/store-context";
 
 export type StoreProductCardVariant = "featured" | "flash" | "horizontal";
 
@@ -28,9 +29,15 @@ const StoreProductCard = ({
   className,
 }: StoreProductCardProps) => {
   const router = useRouter();
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const store = useOptionalStore();
+
+  const [localWishlisted, setLocalWishlisted] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
   const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const isWishlisted = store
+    ? store.isWishlisted(product.id)
+    : localWishlisted;
 
   useEffect(() => {
     return () => {
@@ -41,12 +48,15 @@ const StoreProductCard = ({
   }, []);
 
   const handleToggleWishlist = () => {
-    const next = !isWishlisted;
-    setIsWishlisted(next);
+    const next = store ? store.toggleWishlist(product.id) : !localWishlisted;
+    if (!store) {
+      setLocalWishlisted(next);
+    }
     onToggleWishlist?.(product, next);
   };
 
   const handleAddToCart = () => {
+    store?.addToCart(product, 1, product.color);
     setJustAdded(true);
     onAddToCart?.(product);
     if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
@@ -58,13 +68,27 @@ const StoreProductCard = ({
       onBuyNow(product);
       return;
     }
-    router.push(product.href);
+    store?.addToCart(product, 1, product.color);
+    router.push("/cart");
   };
 
   const formattedPrice = `$${product.price.toFixed(2)}`;
   const formattedRating = product.rating.toFixed(2);
   const isFlash = variant === "flash";
   const isHorizontal = variant === "horizontal";
+
+  const authorBadge = (
+    <p className="flex items-center gap-1 text-[0.75rem] text-[#666666]">
+      <span className="truncate">By {product.author}</span>
+      {product.authorVerified && (
+        <BadgeCheck
+          aria-hidden="true"
+          className="size-3.5 shrink-0 text-[#7349E8]"
+          strokeWidth={2}
+        />
+      )}
+    </p>
+  );
 
   const ratingBadge = (
     <span
@@ -175,8 +199,8 @@ const StoreProductCard = ({
 
           {/* Right Product Info & Controls */}
           <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5">
-            <div className="flex flex-col gap-1.5">
-              <h3 className="text-[0.9375rem] leading-[1.35] font-bold text-[#141414] sm:text-base">
+            <div className="flex flex-col gap-1">
+              <h3 className="line-clamp-1 text-[0.9375rem] leading-[1.35] font-bold text-[#141414] sm:text-base">
                 <Link
                   href={product.href}
                   className="rounded-xs transition-colors hover:text-[#7349E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
@@ -185,7 +209,9 @@ const StoreProductCard = ({
                 </Link>
               </h3>
 
-              <p className="line-clamp-2 text-[0.8125rem] leading-[1.5] text-pretty text-[#666666]">
+              {authorBadge}
+
+              <p className="mt-0.5 line-clamp-2 text-[0.8125rem] leading-[1.5] text-pretty text-[#666666]">
                 {product.description}
               </p>
 
@@ -247,10 +273,10 @@ const StoreProductCard = ({
 
       {/* Product Details */}
       {isFlash ? (
-        <div className="flex flex-1 flex-col gap-2">
+        <div className="flex flex-1 flex-col gap-1.5">
           {ratingBadge}
 
-          <h3 className="text-base leading-[1.35] font-bold text-[#141414] sm:text-[1.0625rem]">
+          <h3 className="line-clamp-1 text-base leading-[1.35] font-bold text-[#141414] sm:text-[1.0625rem]">
             <Link
               href={product.href}
               className="rounded-xs transition-colors hover:text-[#7349E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
@@ -259,7 +285,9 @@ const StoreProductCard = ({
             </Link>
           </h3>
 
-          <p className="line-clamp-2 text-[0.8125rem] leading-[1.55] text-pretty text-[#666666]">
+          {authorBadge}
+
+          <p className="mt-0.5 line-clamp-2 text-[0.8125rem] leading-[1.55] text-pretty text-[#666666]">
             {product.description}
           </p>
 
@@ -268,8 +296,8 @@ const StoreProductCard = ({
           </p>
         </div>
       ) : (
-        <div className="flex flex-1 flex-col gap-1.5">
-          <h3 className="text-[0.9375rem] leading-[1.35] font-bold text-[#141414] sm:text-base">
+        <div className="flex flex-1 flex-col gap-1">
+          <h3 className="line-clamp-1 text-[0.9375rem] leading-[1.35] font-bold text-[#141414] sm:text-base">
             <Link
               href={product.href}
               className="rounded-xs transition-colors hover:text-[#7349E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
@@ -278,7 +306,9 @@ const StoreProductCard = ({
             </Link>
           </h3>
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          {authorBadge}
+
+          <div className="mt-0.5 flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-medium text-[#525252] sm:text-[0.8125rem]">
               Price:{" "}
               <span className="font-semibold text-[#141414] tabular-nums">

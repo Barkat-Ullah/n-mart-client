@@ -8,6 +8,7 @@ export interface ProductCardProps {
   image: StaticImageData | string;
   imageAlt?: string;
   title: string;
+  author?: string;
   price: string | number;
   oldPrice?: string | number;
   onBuyNow: () => void;
@@ -26,6 +27,7 @@ const ProductCard = ({
   image,
   imageAlt,
   title,
+  author,
   price,
   oldPrice,
   onBuyNow,
@@ -130,15 +132,29 @@ const ProductCard = ({
       <div className="relative z-10 flex flex-col gap-3">
         {/* Title slot: single grid cell locks height while crossfading left -> centered */}
         <div className="grid grid-cols-1 grid-rows-1 items-center">
-          <h2 className="col-start-1 row-start-1 text-left text-[15px] leading-[1.35] font-bold text-[#141414] opacity-100 group-hover:opacity-0 group-focus-within:opacity-0 group-data-[active=true]:opacity-0 motion-safe:translate-x-0 motion-safe:transition-[opacity,transform] motion-safe:duration-300 motion-safe:ease-in-out motion-safe:group-hover:translate-x-2 motion-safe:group-focus-within:translate-x-2 motion-safe:group-data-[active=true]:translate-x-2 lg:text-[16px]">
-            {title}
-          </h2>
-          <span
+          <div className="col-start-1 row-start-1 text-left opacity-100 group-hover:opacity-0 group-focus-within:opacity-0 group-data-[active=true]:opacity-0 motion-safe:translate-x-0 motion-safe:transition-[opacity,transform] motion-safe:duration-300 motion-safe:ease-in-out motion-safe:group-hover:translate-x-2 motion-safe:group-focus-within:translate-x-2 motion-safe:group-data-[active=true]:translate-x-2">
+            <h2 className="text-[15px] leading-[1.35] font-bold text-[#141414] lg:text-[16px]">
+              {title}
+            </h2>
+            {author && (
+              <p className="mt-0.5 truncate text-xs text-[#666666]">
+                By {author}
+              </p>
+            )}
+          </div>
+          <div
             aria-hidden="true"
-            className="pointer-events-none col-start-1 row-start-1 text-center text-[15px] leading-[1.35] font-bold text-[#141414] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 group-data-[active=true]:opacity-100 motion-safe:-translate-x-2 motion-safe:transition-[opacity,transform] motion-safe:duration-300 motion-safe:ease-in-out motion-safe:group-hover:translate-x-0 motion-safe:group-focus-within:translate-x-0 motion-safe:group-data-[active=true]:translate-x-0 lg:text-[16px]"
+            className="pointer-events-none col-start-1 row-start-1 text-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 group-data-[active=true]:opacity-100 motion-safe:-translate-x-2 motion-safe:transition-[opacity,transform] motion-safe:duration-300 motion-safe:ease-in-out motion-safe:group-hover:translate-x-0 motion-safe:group-focus-within:translate-x-0 motion-safe:group-data-[active=true]:translate-x-0"
           >
-            {title}
-          </span>
+            <span className="block text-[15px] leading-[1.35] font-bold text-[#141414] lg:text-[16px]">
+              {title}
+            </span>
+            {author && (
+              <span className="mt-0.5 block truncate text-xs text-[#555555]">
+                By {author}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Fixed-height bottom slot: Price row fades/slides out, Buy Now pill fades/slides in */}

@@ -19,6 +19,7 @@ import heroVrHeadsetImage from "../../../../public/hero-vr-headset.jpg";
 export interface HeroDealCard {
   readonly id: string;
   readonly title: string;
+  readonly author: string;
   readonly price: string;
   readonly oldPrice: string;
   readonly href: string;
@@ -31,9 +32,10 @@ export const HERO_DEAL_CARDS: readonly HeroDealCard[] = [
   {
     id: "trendy-products",
     title: "Trendy Products",
+    author: "N-Com Curated",
     price: "$129.99",
     oldPrice: "154.99",
-    href: "/products?filter=trendy",
+    href: "/products/trendy-products",
     image: heroCupImage,
     imageAlt: "Trendy orange headphones resting on a yellow mug",
     blendWhite: false,
@@ -41,6 +43,7 @@ export const HERO_DEAL_CARDS: readonly HeroDealCard[] = [
   {
     id: "logitech-gaming-headphone",
     title: "Logitech Gaming Headphone",
+    author: "Logitech Flagship",
     price: "$150.99",
     oldPrice: "175.99",
     href: "/products/logitech-gaming-headphone",
@@ -51,6 +54,7 @@ export const HERO_DEAL_CARDS: readonly HeroDealCard[] = [
   {
     id: "good-quality-100-men-sun-glass",
     title: "Good Quality 100 Men Sun Glass",
+    author: "ZARA Eyewear Lab",
     price: "$100.99",
     oldPrice: "125.99",
     href: "/products/good-quality-100-men-sun-glass",
@@ -61,6 +65,7 @@ export const HERO_DEAL_CARDS: readonly HeroDealCard[] = [
   {
     id: "best-bags-for-the-kids",
     title: "Best Bags For The Kids",
+    author: "Barbie Junior Store",
     price: "$50.99",
     oldPrice: "75.99",
     href: "/products/best-bags-for-the-kids",
@@ -526,6 +531,7 @@ const Hero = () => {
                   image={card.image}
                   imageAlt={card.imageAlt}
                   title={card.title}
+                  author={card.author}
                   price={card.price}
                   oldPrice={card.oldPrice}
                   blendWhite={card.blendWhite}

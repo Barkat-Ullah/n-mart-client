@@ -59,6 +59,10 @@ const CompactProductCard = ({
             {product.title}
           </h4>
 
+          <p className="truncate text-[0.75rem] text-[#666666]">
+            By {product.author}
+          </p>
+
           <p className="pt-0.5 text-xs font-medium text-[#525252] sm:text-[0.8125rem]">
             Price:{" "}
             <span className="font-semibold text-[#141414] tabular-nums">
