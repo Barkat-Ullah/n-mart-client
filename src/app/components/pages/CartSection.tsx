@@ -1,127 +1,58 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  BadgeCheck,
-  CheckCircle2,
-  ShoppingBag,
-  Tag,
-  Trash2,
-  X,
-} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { BadgeCheck, ShoppingBag, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { VALID_COUPONS } from "@/lib/demo-products";
 import { calculateCartSummary, formatPrice } from "@/lib/product-utils";
 import { useStore } from "@/lib/store-context";
+import CheckoutOrderSidebar from "../shared/CheckoutOrderSidebar";
 import PageBanner from "../shared/PageBanner";
 import QuantityStepper from "../shared/QuantityStepper";
 import SupportFeatures from "../shared/SupportFeatures";
 
-interface ConfirmedOrder {
-  readonly orderNumber: string;
-  readonly itemCount: number;
-  readonly grandTotal: number;
-  readonly discount: number;
-}
-
 const CartSection = () => {
-  const { cartItems, updateCartQuantity, removeFromCart, clearCart } =
-    useStore();
+  const router = useRouter();
+  const {
+    cartItems,
+    appliedCoupon,
+    shippingCost,
+    termsAccepted,
+    updateCartQuantity,
+    removeFromCart,
+    clearCart,
+  } = useStore();
 
   const uid = useId();
   const termsCheckboxRef = useRef<HTMLInputElement | null>(null);
-
-  const [couponInput, setCouponInput] = useState("");
-  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
-  const [couponMessage, setCouponMessage] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
-  const [termsAccepted, setTermsAccepted] = useState(false);
   const [termsError, setTermsError] = useState<string | null>(null);
-  const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrder | null>(
-    null
-  );
 
   const summary = useMemo(
-    () => calculateCartSummary(cartItems, appliedCoupon),
-    [appliedCoupon, cartItems]
+    () => calculateCartSummary(cartItems, appliedCoupon, shippingCost),
+    [appliedCoupon, cartItems, shippingCost]
   );
-
-  const handleApplyCoupon = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const normalized = couponInput.trim().toUpperCase();
-
-    if (!normalized) {
-      setCouponMessage({
-        type: "error",
-        text: "Please enter a promo or coupon code.",
-      });
-      return;
-    }
-
-    const matched = VALID_COUPONS[normalized];
-    if (!matched) {
-      setCouponMessage({
-        type: "error",
-        text: `Code "${normalized}" is invalid. Try SAVE60, BLACKFRIDAY, or NCOM10.`,
-      });
-      return;
-    }
-
-    setAppliedCoupon(normalized);
-    setCouponInput(normalized);
-    setCouponMessage({
-      type: "success",
-      text: `Coupon applied: ${matched.label}`,
-    });
-  };
-
-  const handleRemoveCoupon = () => {
-    setAppliedCoupon(null);
-    setCouponInput("");
-    setCouponMessage(null);
-  };
 
   const handleClearCart = () => {
     clearCart();
-    setAppliedCoupon(null);
-    setCouponInput("");
-    setCouponMessage(null);
     setTermsError(null);
   };
 
-  const handleConfirmOrder = () => {
+  const handleProceedToShipping = () => {
     if (cartItems.length === 0) return;
 
     if (!termsAccepted) {
       setTermsError(
-        "Please agree to the Terms and Conditions, Privacy Policy, and Refund Policy to confirm your order."
+        "Please agree to the Terms and Conditions, Privacy Policy, and Refund Policy to continue to shipping."
       );
       termsCheckboxRef.current?.focus();
       return;
     }
 
     setTermsError(null);
-    const randomCode = Math.floor(100000 + Math.random() * 900000);
-    setConfirmedOrder({
-      orderNumber: `NCM-${randomCode}`,
-      itemCount: summary.totalItems,
-      grandTotal: summary.grandTotal,
-      discount: summary.discount,
-    });
-    clearCart();
-    setAppliedCoupon(null);
-    setCouponInput("");
-    setCouponMessage(null);
-    setTermsAccepted(false);
+    router.push("/shipping");
   };
-
-  const couponInputId = `${uid}-coupon`;
-  const termsCheckboxId = `${uid}-terms`;
-  const termsErrorId = `${uid}-terms-error`;
 
   return (
     <div className="bg-[#ECECEC]">
@@ -134,54 +65,6 @@ const CartSection = () => {
             { label: "Cart Page", href: "/cart" },
           ]}
         />
-
-        {/* Order Confirmation Banner */}
-        {confirmedOrder && (
-          <section
-            aria-live="polite"
-            className="flex flex-col items-start justify-between gap-4 rounded-[22px] border border-[#D8CCFA] bg-white p-5 shadow-[0_2px_12px_rgba(115,73,232,0.08)] sm:flex-row sm:items-center sm:p-6"
-          >
-            <div className="flex items-start gap-3.5">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#F1ECFD] text-[#7349E8]">
-                <CheckCircle2 aria-hidden="true" className="size-6" />
-              </div>
-              <div className="space-y-1">
-                <h2 className="text-base font-bold text-[#141414] sm:text-lg">
-                  Order Confirmed — {confirmedOrder.orderNumber}
-                </h2>
-                <p className="text-sm text-[#555555]">
-                  Thank you for shopping with N-Com! Your order for{" "}
-                  <strong className="font-semibold text-[#141414] tabular-nums">
-                    {confirmedOrder.itemCount}{" "}
-                    {confirmedOrder.itemCount === 1 ? "item" : "items"}
-                  </strong>{" "}
-                  totaling{" "}
-                  <strong className="font-semibold text-[#141414] tabular-nums">
-                    {formatPrice(confirmedOrder.grandTotal)}
-                  </strong>{" "}
-                  has been placed.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2.5">
-              <Link
-                href="/products"
-                className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#7349E8] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#6237DB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
-              >
-                Shop More
-              </Link>
-              <button
-                type="button"
-                onClick={() => setConfirmedOrder(null)}
-                aria-label="Dismiss order confirmation"
-                className="inline-flex size-10 items-center justify-center rounded-full border border-[#E5E5E5] bg-[#FAFAFA] text-[#555555] transition-colors hover:bg-white hover:text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] cursor-pointer"
-              >
-                <X aria-hidden="true" className="size-4" />
-              </button>
-            </div>
-          </section>
-        )}
 
         {/* Main 2-Column Cart & Payment Layout */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_370px]">
@@ -366,221 +249,14 @@ const CartSection = () => {
             </div>
           </section>
 
-          {/* Right Sidebar: Coupon + Payment Details + Terms */}
-          <aside className="space-y-5 lg:sticky lg:top-[88px]">
-            {/* Card 1: Use Coupon Code */}
-            <section
-              aria-labelledby={`${uid}-coupon-heading`}
-              className="rounded-[22px] border border-white/90 bg-[#F5F5F5] p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6"
-            >
-              <h2
-                id={`${uid}-coupon-heading`}
-                className="text-[1.125rem] font-bold tracking-[-0.015em] text-[#141414]"
-              >
-                Use Coupon Code
-              </h2>
-              <p className="mt-1 text-xs text-[#666666] sm:text-[0.8125rem]">
-                Enter your coupon code if you have one.
-              </p>
-
-              <form onSubmit={handleApplyCoupon} className="mt-4 space-y-3">
-                <div>
-                  <label htmlFor={couponInputId} className="sr-only">
-                    Promo or coupon code
-                  </label>
-                  <input
-                    id={couponInputId}
-                    type="text"
-                    value={couponInput}
-                    onChange={(event) => setCouponInput(event.target.value)}
-                    placeholder="Promo / Coupon Code"
-                    autoComplete="off"
-                    className="min-h-11 w-full rounded-full border border-[#EBEBEB] bg-white px-4 py-2.5 text-base text-[#141414] placeholder:text-sm placeholder:text-[#9A9A9A] focus:border-[#7349E8] focus:outline-none sm:text-sm"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[#7349E8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#6237DB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] cursor-pointer"
-                >
-                  Apply
-                </button>
-              </form>
-
-              {appliedCoupon && summary.appliedCouponLabel && (
-                <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-[#DDD1FA] bg-[#F1ECFD] px-3 py-2 text-xs font-medium text-[#522CC4]">
-                  <span className="inline-flex items-center gap-1.5 truncate">
-                    <Tag aria-hidden="true" className="size-3.5 shrink-0" />
-                    <span className="truncate">
-                      {summary.appliedCouponLabel}
-                    </span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleRemoveCoupon}
-                    aria-label="Remove applied coupon"
-                    className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[#522CC4] transition-colors hover:bg-[#E2D6FC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] cursor-pointer"
-                  >
-                    <X aria-hidden="true" className="size-3.5" />
-                  </button>
-                </div>
-              )}
-
-              {couponMessage && (
-                <p
-                  role={couponMessage.type === "error" ? "alert" : "status"}
-                  className={cn(
-                    "mt-2.5 text-xs font-medium",
-                    couponMessage.type === "error"
-                      ? "text-[#C93B3A]"
-                      : "text-[#227A4B]"
-                  )}
-                >
-                  {couponMessage.text}
-                </p>
-              )}
-
-              <p className="mt-3 text-[0.75rem] text-[#777777]">
-                Demo codes:{" "}
-                <button
-                  type="button"
-                  onClick={() => setCouponInput("SAVE60")}
-                  className="font-semibold text-[#5E35D1] underline-offset-2 hover:underline cursor-pointer"
-                >
-                  SAVE60
-                </button>
-                ,{" "}
-                <button
-                  type="button"
-                  onClick={() => setCouponInput("BLACKFRIDAY")}
-                  className="font-semibold text-[#5E35D1] underline-offset-2 hover:underline cursor-pointer"
-                >
-                  BLACKFRIDAY
-                </button>
-                ,{" "}
-                <button
-                  type="button"
-                  onClick={() => setCouponInput("NCOM10")}
-                  className="font-semibold text-[#5E35D1] underline-offset-2 hover:underline cursor-pointer"
-                >
-                  NCOM10
-                </button>
-              </p>
-            </section>
-
-            {/* Card 2: Payment Details */}
-            <section
-              aria-labelledby={`${uid}-payment-heading`}
-              className="rounded-[22px] border border-white/90 bg-[#F5F5F5] p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] sm:p-6"
-            >
-              <h2
-                id={`${uid}-payment-heading`}
-                className="text-[1.125rem] font-bold tracking-[-0.015em] text-[#141414]"
-              >
-                Payment Details
-              </h2>
-
-              <dl className="mt-4 space-y-2.5 text-sm">
-                <div className="flex items-center justify-between gap-4">
-                  <dt className="text-[#666666]">Subtotal</dt>
-                  <dd className="font-semibold text-[#141414] tabular-nums">
-                    {formatPrice(summary.subtotal)}
-                  </dd>
-                </div>
-
-                <div className="flex items-center justify-between gap-4">
-                  <dt className="text-[#666666]">Discount</dt>
-                  <dd className="font-semibold text-[#141414] tabular-nums">
-                    {summary.discount > 0
-                      ? `-${formatPrice(summary.discount)}`
-                      : formatPrice(0)}
-                  </dd>
-                </div>
-
-                <div className="flex items-center justify-between gap-4">
-                  <dt className="text-[#666666]">Shipment cost</dt>
-                  <dd className="font-semibold text-[#141414] tabular-nums">
-                    {formatPrice(summary.shipping)}
-                  </dd>
-                </div>
-              </dl>
-
-              <div className="my-4 h-px bg-[#E4E4E4]" />
-
-              <div className="flex items-center justify-between gap-4 text-sm sm:text-[0.9375rem]">
-                <span className="font-semibold text-[#333333]">Grand total</span>
-                <span className="text-base font-bold text-[#141414] tabular-nums">
-                  {formatPrice(summary.grandTotal)}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleConfirmOrder}
-                disabled={cartItems.length === 0}
-                className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[#7349E8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#6237DB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
-              >
-                Confirm Order
-              </button>
-            </section>
-
-            {/* Terms & Conditions Agreement */}
-            <div className="px-1">
-              <label
-                htmlFor={termsCheckboxId}
-                className="ncom-checkbox-label flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#4A4A4A] select-none"
-              >
-                <input
-                  ref={termsCheckboxRef}
-                  id={termsCheckboxId}
-                  type="checkbox"
-                  checked={termsAccepted}
-                  aria-invalid={termsError ? true : undefined}
-                  aria-describedby={termsError ? termsErrorId : undefined}
-                  onChange={(event) => {
-                    setTermsAccepted(event.target.checked);
-                    if (event.target.checked) {
-                      setTermsError(null);
-                    }
-                  }}
-                  className="ncom-checkbox mt-0.5 size-4 shrink-0 cursor-pointer rounded"
-                />
-                <span>
-                  I have read and agree to the{" "}
-                  <Link
-                    href="/about"
-                    className="font-semibold text-[#141414] underline-offset-2 hover:underline"
-                  >
-                    Terms and Conditions
-                  </Link>
-                  ,{" "}
-                  <Link
-                    href="/about"
-                    className="font-semibold text-[#141414] underline-offset-2 hover:underline"
-                  >
-                    Privacy Policy
-                  </Link>{" "}
-                  and{" "}
-                  <Link
-                    href="/about"
-                    className="font-semibold text-[#141414] underline-offset-2 hover:underline"
-                  >
-                    Refund and Return Policy
-                  </Link>
-                </span>
-              </label>
-
-              {termsError && (
-                <p
-                  id={termsErrorId}
-                  role="alert"
-                  className="mt-2 text-xs font-medium text-[#C93B3A]"
-                >
-                  {termsError}
-                </p>
-              )}
-            </div>
-          </aside>
+          {/* Right Sidebar: Shared Coupon + Payment Details + Terms */}
+          <CheckoutOrderSidebar
+            onConfirm={handleProceedToShipping}
+            confirmLabel="Confirm Order"
+            termsError={termsError}
+            onClearTermsError={() => setTermsError(null)}
+            termsCheckboxRef={termsCheckboxRef}
+          />
         </div>
 
         {/* Bottom Support Features Strip */}

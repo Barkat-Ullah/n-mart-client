@@ -47,6 +47,151 @@ export interface CartSummary {
   readonly appliedCouponLabel: string | null;
 }
 
+export type ShippingMethodId = "free" | "regular" | "express";
+
+export interface ShippingMethodOption {
+  readonly id: ShippingMethodId;
+  readonly label: string;
+  readonly description: string;
+  readonly cost: number;
+}
+
+export const SHIPPING_METHODS: readonly ShippingMethodOption[] = [
+  {
+    id: "free",
+    label: "Free Shipping",
+    description: "7-30 business days",
+    cost: 0,
+  },
+  {
+    id: "regular",
+    label: "Regular Shipping",
+    description: "7-14 business days",
+    cost: 7.5,
+  },
+  {
+    id: "express",
+    label: "Express Shipping",
+    description: "1-3 business days",
+    cost: 12.5,
+  },
+] as const;
+
+export function getShippingMethodById(
+  id: ShippingMethodId
+): ShippingMethodOption {
+  return (
+    SHIPPING_METHODS.find((method) => method.id === id) ?? SHIPPING_METHODS[0]
+  );
+}
+
+export interface CheckoutAddress {
+  readonly firstName: string;
+  readonly lastName: string;
+  readonly phone: string;
+  readonly email: string;
+  readonly street: string;
+  readonly city: string;
+  readonly region: string;
+  readonly postalCode: string;
+}
+
+export type CheckoutAddressErrors = Partial<
+  Record<keyof CheckoutAddress, string>
+>;
+
+export const EMPTY_CHECKOUT_ADDRESS: CheckoutAddress = {
+  firstName: "",
+  lastName: "",
+  phone: "",
+  email: "",
+  street: "",
+  city: "",
+  region: "",
+  postalCode: "",
+};
+
+export const CHECKOUT_CITIES = [
+  "Dhaka",
+  "Chattogram",
+  "Sylhet",
+  "Rajshahi",
+  "Khulna",
+  "New York",
+  "San Francisco",
+  "London",
+  "Toronto",
+] as const;
+
+export const CHECKOUT_REGIONS = [
+  "Dhaka Division",
+  "Chattogram Division",
+  "Sylhet Division",
+  "Rajshahi Division",
+  "Khulna Division",
+  "New York",
+  "California",
+  "Greater London",
+  "Ontario",
+] as const;
+
+export function validateCheckoutAddress(
+  address: CheckoutAddress
+): CheckoutAddressErrors {
+  const errors: CheckoutAddressErrors = {};
+
+  if (!address.firstName.trim()) {
+    errors.firstName = "Please enter your first name.";
+  }
+
+  if (!address.lastName.trim()) {
+    errors.lastName = "Please enter your last name.";
+  }
+
+  const digitsOnly = address.phone.replace(/\D/g, "");
+  if (!address.phone.trim()) {
+    errors.phone = "Please enter your phone number.";
+  } else if (digitsOnly.length < 7) {
+    errors.phone = "Enter a valid phone number with at least 7 digits.";
+  }
+
+  const trimmedEmail = address.email.trim();
+  if (!trimmedEmail) {
+    errors.email = "Please enter your email address.";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    errors.email = "Enter an email address in the format you@example.com.";
+  }
+
+  if (!address.street.trim()) {
+    errors.street = "Please enter your street name and house number.";
+  }
+
+  if (!address.city.trim()) {
+    errors.city = "Please select your city.";
+  }
+
+  if (!address.region.trim()) {
+    errors.region = "Please select your region.";
+  }
+
+  if (!address.postalCode.trim()) {
+    errors.postalCode = "Please enter your postal code.";
+  }
+
+  return errors;
+}
+
+export function formatCardNumber(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 19);
+  return digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+}
+
+export function formatCardExpiry(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 4);
+  if (digits.length <= 2) return digits;
+  return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+}
+
 export function formatPrice(amount: number): string {
   return `$${amount.toLocaleString("en-US", {
     minimumFractionDigits: 2,
@@ -215,7 +360,8 @@ export function paginateItems<T>(
 
 export function calculateCartSummary(
   items: readonly CartLineItem[],
-  couponCode: string | null
+  couponCode: string | null,
+  shippingCost = 22.5
 ): CartSummary {
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce(
@@ -232,7 +378,7 @@ export function calculateCartSummary(
     subtotal > 0 && matchedCoupon
       ? Math.min(matchedCoupon.discountAmount, subtotal)
       : 0;
-  const shipping = subtotal > 0 ? 22.5 : 0;
+  const shipping = subtotal > 0 ? Math.max(0, shippingCost) : 0;
   const grandTotal = Math.max(0, subtotal - discount + shipping);
 
   return {

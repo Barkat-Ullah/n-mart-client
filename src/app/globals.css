@@ -418,3 +418,21 @@ dialog.job-apply-dialog::backdrop {
   outline-offset: 4px;
   border-radius: 6px;
 }
+
+/* Order confirmation native modal dialog scroll containment & backdrop */
+dialog.ncom-order-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.ncom-order-dialog::backdrop {
+  background: rgb(15 15 20 / 0.5);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Checkout field post-interaction validation styling */
+.ncom-field:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #d93025;
+  background-color: #fff6f6;
+}

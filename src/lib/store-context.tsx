@@ -9,13 +9,25 @@ import {
   type ReactNode,
 } from "react";
 import { ALL_CATALOG_PRODUCTS, type StoreProduct } from "./demo-products";
-import type { CartLineItem } from "./product-utils";
+import {
+  EMPTY_CHECKOUT_ADDRESS,
+  getShippingMethodById,
+  type CartLineItem,
+  type CheckoutAddress,
+  type ShippingMethodId,
+} from "./product-utils";
 
 export interface StoreContextValue {
   cartItems: readonly CartLineItem[];
   wishlistIds: ReadonlySet<string>;
   cartCount: number;
   wishlistCount: number;
+  appliedCoupon: string | null;
+  shippingMethodId: ShippingMethodId;
+  shippingCost: number;
+  shippingAddress: CheckoutAddress;
+  shippingComment: string;
+  termsAccepted: boolean;
   addToCart: (
     product: StoreProduct,
     quantity?: number,
@@ -30,6 +42,12 @@ export interface StoreContextValue {
   clearCart: () => void;
   toggleWishlist: (productId: string) => boolean;
   isWishlisted: (productId: string) => boolean;
+  setAppliedCoupon: (code: string | null) => void;
+  setShippingMethodId: (id: ShippingMethodId) => void;
+  setShippingAddress: (address: CheckoutAddress) => void;
+  setShippingComment: (comment: string) => void;
+  setTermsAccepted: (accepted: boolean) => void;
+  resetCheckout: () => void;
 }
 
 const INITIAL_DEMO_CART: readonly CartLineItem[] = [
@@ -59,6 +77,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [wishlistIds, setWishlistIds] = useState<ReadonlySet<string>>(
     () => new Set()
   );
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [shippingMethodId, setShippingMethodId] =
+    useState<ShippingMethodId>("free");
+  const [shippingAddress, setShippingAddress] = useState<CheckoutAddress>(
+    () => EMPTY_CHECKOUT_ADDRESS
+  );
+  const [shippingComment, setShippingComment] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   const addToCart = useCallback(
     (product: StoreProduct, quantity = 1, selectedColor?: string) => {
@@ -133,26 +159,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const clearCart = useCallback(() => {
     setCartItems([]);
+    setAppliedCoupon(null);
   }, []);
 
-  const toggleWishlist = useCallback(
-    (productId: string): boolean => {
-      let nextState = false;
-      setWishlistIds((prev) => {
-        const next = new Set(prev);
-        if (next.has(productId)) {
-          next.delete(productId);
-          nextState = false;
-        } else {
-          next.add(productId);
-          nextState = true;
-        }
-        return next;
-      });
-      return nextState;
-    },
-    []
-  );
+  const resetCheckout = useCallback(() => {
+    setCartItems([]);
+    setAppliedCoupon(null);
+    setShippingMethodId("free");
+    setShippingComment("");
+    setTermsAccepted(false);
+  }, []);
+
+  const toggleWishlist = useCallback((productId: string): boolean => {
+    let nextState = false;
+    setWishlistIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(productId)) {
+        next.delete(productId);
+        nextState = false;
+      } else {
+        next.add(productId);
+        nextState = true;
+      }
+      return next;
+    });
+    return nextState;
+  }, []);
 
   const isWishlisted = useCallback(
     (productId: string) => wishlistIds.has(productId),
@@ -161,24 +193,44 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<StoreContextValue>(() => {
     const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+    const shippingCost = getShippingMethodById(shippingMethodId).cost;
+
     return {
       cartItems,
       wishlistIds,
       cartCount,
       wishlistCount: wishlistIds.size,
+      appliedCoupon,
+      shippingMethodId,
+      shippingCost,
+      shippingAddress,
+      shippingComment,
+      termsAccepted,
       addToCart,
       updateCartQuantity,
       removeFromCart,
       clearCart,
       toggleWishlist,
       isWishlisted,
+      setAppliedCoupon,
+      setShippingMethodId,
+      setShippingAddress,
+      setShippingComment,
+      setTermsAccepted,
+      resetCheckout,
     };
   }, [
     addToCart,
+    appliedCoupon,
     cartItems,
     clearCart,
     isWishlisted,
     removeFromCart,
+    resetCheckout,
+    shippingAddress,
+    shippingComment,
+    shippingMethodId,
+    termsAccepted,
     toggleWishlist,
     updateCartQuantity,
     wishlistIds,
